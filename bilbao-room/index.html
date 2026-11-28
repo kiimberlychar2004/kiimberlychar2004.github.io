@@ -61,6 +61,9 @@
           companyName: "DefaultCompany",
           productName: "Bilbao Room",
           productVersion: "0.1.0",
+          // Render 1 game pixel per screen pixel, even on high-DPI laptop screens
+          // (Windows scaling 150% would otherwise mean 2.25x more pixels to draw every frame).
+          devicePixelRatio: 1,
         }, function (progress) {
           document.getElementById("fill").style.width = (100 * progress) + "%";
         }).then(function () {
