@@ -253,3 +253,8 @@ body{overflow-x:clip}
 .hscroll.pinned .hs-head .sec-h .big { font-size: clamp(1.8rem, 4.4vw, 2.8rem); }
 .bilbao-row .hs-panel:not(.stage) { width: min(1240px, 92vw); }
 .bilbao-info .icons { margin: 12px 0; }
+
+/* ---------- fit to the screen ----------
+   --z (set before the page paints, updated on resize) shrinks the content on smaller / zoomed-in laptop
+   screens, like zooming the browser out. The width it fills on screen stays the same. */
+.wrap { zoom: var(--z, 1); max-width: calc(var(--maxw) / var(--z, 1)); }

@@ -6,6 +6,9 @@
 //     with a little controller / pencil riding along and each step lighting up as it's reached
 (function () {
   var root = document.documentElement;
+  function siteZoom() { var w = innerWidth, h = innerHeight; return w < 900 ? 1 : Math.max(0.72, Math.min(1, w / 1440, h / 880)); }
+  root.style.setProperty('--z', siteZoom());
+  addEventListener('resize', function () { root.style.setProperty('--z', siteZoom()); });
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- dark / light ----------
@@ -84,17 +87,18 @@
       // measure the panels at their natural size first
       sec.classList.remove('pinned', 'native');
       sec.style.height = ''; track.style.transform = ''; track.style.zoom = '';
-      var room = innerHeight - 70 - (head ? head.offsetHeight : 0) - 56;
+      var room = innerHeight - 70 - (head ? head.getBoundingClientRect().height : 0) - 56;
       var tallest = Math.max.apply(null, panels.map(function (p) { return p.offsetHeight; }));
-      // shrink the row a little if needed so every panel fits the screen (but never below 70%)
-      var zoom = Math.min(1, room / tallest);
-      if (innerWidth >= 900 && !reduce && zoom >= 0.7) {
+      // shrink the row so every panel fits the screen (never below 70%), and at least as much as the rest of the page
+      var fit = Math.min(1, room / tallest), zoom = Math.min(fit, siteZoom());
+      if (innerWidth >= 900 && !reduce && fit >= 0.7) {
         sec.classList.add('pinned');
         if (zoom < 1) track.style.zoom = zoom.toFixed(3);
         dist = Math.max(0, track.getBoundingClientRect().width - innerWidth);
         sec.style.height = (innerHeight + dist) + 'px';
       } else {
         sec.classList.add('native');
+        if (siteZoom() < 1) track.style.zoom = siteZoom().toFixed(3);
       }
       onScroll();
     }
