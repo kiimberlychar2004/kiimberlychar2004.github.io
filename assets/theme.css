@@ -187,3 +187,20 @@ html[data-theme="dark"] .hero2 .frame .win img { filter: brightness(.95); }
   .icard:hover { transform: none; }
 }
 body{overflow-x:clip}
+
+/* ---------- first screen: who I am and what I'm looking for ---------- */
+.status { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 14px !important; padding: 6px 14px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line); box-shadow: 0 4px 14px var(--shadow); font-weight: 800; font-size: .9rem !important; color: var(--ink) !important; }
+.status .live { width: 9px; height: 9px; border-radius: 50%; background: #6fbf73; box-shadow: 0 0 0 0 rgba(111, 191, 115, .6); animation: live 2s infinite; }
+@keyframes live { 70% { box-shadow: 0 0 0 9px rgba(111, 191, 115, 0); } 100% { box-shadow: 0 0 0 0 rgba(111, 191, 115, 0); } }
+.hero2 .role { font-family: "Fredoka", sans-serif; font-weight: 500; font-size: clamp(1.1rem, 2.4vw, 1.35rem) !important; color: var(--ink) !important; margin: -6px 0 18px !important; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.hero-cta .btn { animation: hup .7s .5s both; }
+@media (prefers-reduced-motion: reduce) { .status .live { animation: none; } .hero-cta .btn { animation: none; } }
+
+/* ---------- technical highlights in each case study ---------- */
+.tech { margin: 16px 0 0; padding: 14px 18px 14px 16px; border-radius: 16px; background: var(--paper2); border: 1px solid var(--line); }
+.cs .tech h4 { margin: 0 0 8px; font-family: "Pixelify Sans", monospace; font-weight: 600; color: var(--ga); }
+.tech ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.tech li { position: relative; padding-left: 22px; color: var(--soft); font-size: .95rem; line-height: 1.45; }
+.tech li::before { content: "</>"; position: absolute; left: 0; top: .1em; font: 700 .62rem/1.6 "Pixelify Sans", monospace; color: var(--ga); }
