@@ -25,7 +25,7 @@
   }
 
   // ---------- section tracker + nav highlight ----------
-  var SECTIONS = [['top', 'hello'], ['work', 'technical'], ['games', 'games'], ['creative', 'creative'],
+  var SECTIONS = [['top', 'hello'], ['work', 'technical'], ['games', 'games'], ['skills', 'skills'], ['creative', 'creative'],
                   ['rir', 'production'], ['path', 'journey'], ['contact', 'contact']];
   var tracker = document.createElement('nav');
   tracker.className = 'tracker';

@@ -142,6 +142,7 @@ function start() {
     ['code', '#work', 1, 0.25, 0.85], ['pencil', '#work', -1, 0.7, 0.8],
     ['heart', '#games', 1, 0.08, 0.75], ['controller', '#games', -1, 0.32, 0.9], ['sparkle', '#games', 1, 0.55, 0.4],
     ['code', '#games', -1, 0.82, 0.75], ['camera', '#bilbao-sec', 1, 0.2, 0.8], ['sparkle', '#bilbao-sec', -1, 0.7, 0.45],
+    ['code', '#skills', 1, 0.3, 0.7], ['sparkle', '#skills', -1, 0.75, 0.45],
     ['camera', '#creative', -1, 0.12, 0.9], ['sparkle', '#creative', 1, 0.35, 0.45], ['heart', '#creative', 1, 0.8, 0.6],
     ['camera', '#rir', 1, 0.3, 0.8], ['pencil', '#path', 1, 0.35, 0.85], ['sparkle', '#path', -1, 0.85, 0.4],
     ['heart', '#contact', -1, 0.4, 0.7], ['sparkle', '#contact', 1, 0.5, 0.5],
