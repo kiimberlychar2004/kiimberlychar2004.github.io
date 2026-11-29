@@ -1,0 +1,189 @@
+/* theme.css - the cosy, immersive look for Kimberly's portfolio.
+   Loaded after the page's own styles, so it restyles everything without changing the content.
+   Light and dark mode: <html data-theme="light|dark"> (set by extras.js, remembered per visitor). */
+
+:root {
+  --paper: #f7f1e6;  --paper2: #f0e6d6;  --card: #fffaf2;
+  --ink: #3b2f27;    --muted: #8a7a6a;   --line: #e6d9c6;
+  --soft: #5c4d41;   --shadow: rgba(92, 66, 44, .14);
+  /* pastel accents: game (lavender), code (sage), drawing (butter), camera (rose), extra (sky) */
+  --lav: #a993d6;  --sage: #8fae86;  --butter: #e8c065;  --rose: #e09a95;  --sky: #8fb6d4;
+  --orange: #d9895c; --grape: #9a84cf; --gold: #d4a548; --sel: #8fae86;
+  --ga: var(--orange);
+  --hl: var(--sage);
+  --maxw: 1080px;
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --paper: #1d1814;  --paper2: #251f1a;  --card: #2b241e;
+  --ink: #f3e8d8;    --muted: #b3a390;   --line: #3d342c;
+  --soft: #dccfbd;   --shadow: rgba(0, 0, 0, .35);
+  --hl: #a9c79f;
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+body {
+  background: var(--paper);
+  background-image:
+    radial-gradient(1200px 700px at 85% -10%, color-mix(in srgb, var(--rose) 16%, transparent), transparent 70%),
+    radial-gradient(900px 600px at -10% 30%, color-mix(in srgb, var(--sage) 14%, transparent), transparent 70%);
+  background-attachment: fixed;
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--ink);
+  transition: background-color .4s, color .4s;
+}
+::selection { background: color-mix(in srgb, var(--sage) 45%, transparent); }
+main, header, section, footer, nav { position: relative; z-index: 1; }
+h1, h2, h3, .sec-h .big, .cs-title { font-family: "Fredoka", "Nunito", sans-serif; }
+
+/* the 3D world sits behind everything */
+#world { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
+
+/* ---------- nav: a floating pill ---------- */
+nav { background: transparent; border: 0; backdrop-filter: none; top: 10px; }
+nav .wrap { height: 56px; margin-top: 10px; background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 999px; padding: 0 10px 0 22px;
+  box-shadow: 0 8px 24px var(--shadow); }
+nav .brand { font-family: "Fredoka", sans-serif; font-weight: 600; letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+nav .brand::before { content: ""; width: 22px; height: 22px; border-radius: 7px;
+  background: conic-gradient(from 45deg, var(--lav), var(--sage), var(--butter), var(--rose), var(--lav)); }
+nav .links { gap: 6px; align-items: center; }
+nav .links a { opacity: .75; padding: 7px 12px; border-radius: 999px; transition: background .2s, opacity .2s; }
+nav .links a:hover { opacity: 1; color: var(--ink); background: color-mix(in srgb, var(--sage) 22%, transparent); }
+nav .links a.here { opacity: 1; background: color-mix(in srgb, var(--sage) 26%, transparent); }
+.nav-tools { display: flex; align-items: center; gap: 8px; }
+.theme-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
+  color: var(--ink); cursor: pointer; display: grid; place-items: center; transition: transform .3s; }
+.theme-btn:hover { transform: rotate(-20deg); }
+.theme-btn:focus-visible, .say-hi:focus-visible { outline: 3px solid var(--sage); outline-offset: 2px; }
+.theme-btn svg { width: 19px; height: 19px; }
+.theme-btn .sun { display: none; } html[data-theme="dark"] .theme-btn .sun { display: block; } html[data-theme="dark"] .theme-btn .moon { display: none; }
+.say-hi { background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 800; font-size: .9rem;
+  padding: 10px 18px; border-radius: 999px; white-space: nowrap; }
+@media (max-width: 680px) { nav .wrap { padding-left: 16px; } }
+
+/* ---------- buttons ---------- */
+.btn { border: 1px solid var(--line); border-radius: 999px; background: var(--card); box-shadow: 0 6px 18px var(--shadow); color: var(--ink); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px var(--shadow); }
+.btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* ---------- hero ---------- */
+.hero2 { padding: 70px 0 60px; min-height: calc(100vh - 80px); display: flex; align-items: center; }
+.hero2 > .wrap { width: 100%; }
+.frame::before { background: color-mix(in srgb, var(--butter) 30%, var(--card)); border-color: var(--line); border-radius: 22px; transform: rotate(3deg); }
+.frame .win { border-radius: 22px; box-shadow: 0 24px 50px var(--shadow); border: 1px solid var(--line); }
+.frame .bar { background: color-mix(in srgb, var(--ink) 90%, var(--paper)); }
+.hero2 .script { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: clamp(3rem, 8vw, 5.4rem); color: var(--ink);
+  letter-spacing: -.01em; line-height: 1.02; }
+.hl { color: var(--hl); position: relative; white-space: nowrap; }
+.hl::after { content: ""; position: absolute; left: 2%; right: 2%; bottom: -.12em; height: .2em;
+  background: no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 30 2, 50 12, 80 6 S 140 2, 198 7' fill='none' stroke='%238fae86' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.hero2 .intro p { color: var(--soft); }
+.hero2 .intro p b { color: var(--ink); }
+.skillbar { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 10px 22px;
+  font-family: "Pixelify Sans", monospace; font-weight: 600; font-size: 1rem; text-transform: none; letter-spacing: 0; gap: 8px 18px;
+  box-shadow: 0 8px 22px var(--shadow); }
+.scroll-cue { margin-top: 34px; display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-family: "Caveat", cursive; font-size: 1.35rem; }
+.scroll-cue i { width: 22px; height: 36px; border: 2px solid var(--muted); border-radius: 12px; position: relative; }
+.scroll-cue i::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--muted); animation: cue 1.6s ease-in-out infinite; }
+@keyframes cue { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- section headings: label + big words + a highlighted word ---------- */
+.sec-h { margin-bottom: 40px; }
+.sec-h .sw { font-family: "Pixelify Sans", monospace; font-size: .95rem; color: var(--ink); transform: none; display: table; margin: 0 auto 14px;
+  padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 4px 14px var(--shadow); }
+.sec-h .sw::before { content: "\2726  "; color: var(--butter); }
+.sec-h .big { font-weight: 600; text-transform: none; letter-spacing: -.01em; font-size: clamp(2.1rem, 6vw, 3.6rem); }
+.sec-h .incl { font-family: "Caveat", cursive; color: var(--hl); font-size: clamp(1.6rem, 3.6vw, 2.4rem); }
+
+/* the old drawn decorations are replaced by the 3D objects */
+.deco { display: none; }
+
+/* ---------- cards ---------- */
+.icard { background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(6px); border: 1px solid var(--line);
+  border-radius: 22px; padding: 14px 14px 18px; box-shadow: 0 10px 28px var(--shadow); transition: transform .3s, box-shadow .3s; }
+.icard:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 16px 36px var(--shadow); }
+.icard .im, .icard .imrow img { border-radius: 14px; border-color: var(--line); }
+.icard h3 { font-family: "Fredoka", sans-serif; font-weight: 600; text-transform: none; font-size: 1.2rem; }
+
+/* ---------- case studies ---------- */
+.cs { background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: blur(6px); border: 1px solid var(--line);
+  border-radius: 28px; padding: 26px; box-shadow: 0 14px 40px var(--shadow); }
+.cs-media video, .play-frame { border: 0; border-radius: 18px; box-shadow: 0 10px 26px var(--shadow); }
+.thumbs img, .plan img { border-radius: 12px; border-color: var(--line); }
+.thumbs img.sprite { background: var(--paper2); }
+.pill { font-family: "Pixelify Sans", monospace; letter-spacing: .02em; text-transform: none; font-size: .85rem; font-weight: 600; }
+.cs-title { font-weight: 600; text-transform: none; }
+.cs-script { font-family: "Caveat", cursive; font-weight: 600; }
+.cs p { color: var(--soft); }
+.icons { border: 1px solid var(--line); border-radius: 18px; background: var(--paper2); }
+.ic { border-right: 1px solid var(--line); }
+.ic svg { stroke: var(--ink); }
+.statpill { border-radius: 18px; box-shadow: 0 10px 24px var(--shadow); }
+
+/* ---------- creative ---------- */
+.reel video { border: 0; border-radius: 20px; box-shadow: 0 14px 30px var(--shadow); }
+.posts img { border-radius: 10px; }
+.figs .n { font-family: "Fredoka", sans-serif; font-weight: 600; }
+
+/* ---------- production ---------- */
+.rir { background: color-mix(in srgb, var(--paper2) 70%, transparent); border-color: var(--line); }
+.rir-sub, .rir-fig figcaption { color: var(--soft); }
+.rir-fig img { border-radius: 20px; box-shadow: 0 14px 34px var(--shadow); }
+html[data-theme="dark"] .rir-logo { filter: invert(1) hue-rotate(180deg) brightness(1.1); }
+
+/* ---------- journey: the timeline becomes a winding path drawn as you scroll ---------- */
+.tl { border-left: 0; padding-left: 64px; }
+.tl .journey { position: absolute; left: 0; top: 0; width: 56px; height: 100%; overflow: visible; pointer-events: none; }
+.tl .journey .track { fill: none; stroke: var(--line); stroke-width: 6; stroke-linecap: round; }
+.tl .journey .drawn { fill: none; stroke: var(--rose); stroke-width: 6; stroke-linecap: round; }
+.edu .journey .drawn { stroke: var(--lav); }
+.tl .rider { position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; display: grid; place-items: center;
+  background: var(--card); border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 6px 16px var(--shadow); font-size: 18px; will-change: transform; }
+.tl .it { background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px;
+  box-shadow: 0 8px 22px var(--shadow); }
+.tl .it::before { left: -52px; top: 16px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--paper2);
+  color: var(--muted); font: 700 .8rem/26px "Fredoka", sans-serif; text-align: center; content: attr(data-step);
+  box-shadow: inset 0 0 0 2px var(--line); transition: background .4s, color .4s, transform .4s; }
+.tl .it.reached::before { background: var(--rose); color: #fff; box-shadow: none; transform: scale(1.12); }
+.edu .it.reached::before { background: var(--lav); }
+.tl .when { font-family: "Pixelify Sans", monospace; color: var(--orange); }
+.edu .when { color: var(--grape); }
+.tl .what { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 1.08rem; }
+.toolkit h3 { font-family: "Fredoka", sans-serif; }
+.tag { border: 1px solid var(--line); background: var(--card); }
+
+/* ---------- contact ---------- */
+.contact { border: 1px solid var(--line); border-radius: 32px; box-shadow: 0 20px 50px var(--shadow);
+  background: color-mix(in srgb, var(--card) 90%, transparent); backdrop-filter: blur(6px); }
+.contact h2 { font-family: "Fredoka", sans-serif; font-weight: 600; color: var(--ink); font-size: clamp(2.2rem, 6vw, 3.4rem); }
+
+/* ---------- section tracker (right edge, wide screens) ---------- */
+.tracker { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 20; list-style: none; margin: 0; padding: 12px 10px;
+  display: none; flex-direction: column; gap: 8px; font-family: "Caveat", cursive; font-size: 1.1rem; }
+.tracker a { display: flex; align-items: center; justify-content: flex-end; gap: 8px; text-decoration: none; color: var(--muted); }
+.tracker a::after { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--muted); transition: all .3s; }
+.tracker a.here { color: var(--ink); }
+.tracker a.here::after { background: var(--rose); border-color: var(--rose); transform: scale(1.3); }
+.tracker .lbl { opacity: 0; transform: translateX(6px); transition: all .25s; }
+.tracker:hover .lbl, .tracker a.here .lbl { opacity: 1; transform: none; }
+@media (min-width: 1280px) { .tracker { display: flex; } }
+
+/* ---------- sparkles ---------- */
+.sparkle { position: absolute; width: var(--s, 18px); height: var(--s, 18px); pointer-events: none; z-index: 0; color: var(--butter);
+  animation: twinkle var(--d, 3s) ease-in-out var(--delay, 0s) infinite; }
+.sparkle svg { width: 100%; height: 100%; display: block; }
+@keyframes twinkle { 0%, 100% { opacity: .25; transform: scale(.6) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(25deg); } }
+
+/* ---------- small things ---------- */
+footer { color: var(--muted); }
+.lb img { background: var(--paper2); }
+html[data-theme="dark"] .hero2 .frame .win img { filter: brightness(.95); }
+.sel::after { border-color: var(--sage); background-image: linear-gradient(var(--sage), var(--sage)), linear-gradient(var(--sage), var(--sage)), linear-gradient(var(--sage), var(--sage)), linear-gradient(var(--sage), var(--sage)); border-radius: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkle, .scroll-cue i::after { animation: none; }
+  .icard:hover { transform: none; }
+}
+body{overflow-x:clip}
