@@ -68,6 +68,50 @@
     }
   });
 
+  // ---------- side-scrolling sections ----------
+  // Pinned mode: the section is made tall enough for the panels' sideways distance; while it scrolls
+  // past, its inner part sticks to the screen and the row of panels slides left with the scroll.
+  // Falls back to a normal swipeable row when a panel wouldn't fit the screen, on narrow screens,
+  // or with reduced motion.
+  [].forEach.call(document.querySelectorAll('[data-hscroll]'), function (sec) {
+    var sticky = sec.querySelector('.hs-sticky'), track = sec.querySelector('.hs-track');
+    var panels = [].slice.call(track.children), head = sec.querySelector('.hs-head');
+    var dotsBox = sec.querySelector('.hs-dots'), dots = [];
+    panels.forEach(function () { var d = document.createElement('i'); dotsBox.appendChild(d); dots.push(d); });
+    var dist = 0;
+
+    function setMode() {
+      sec.classList.remove('pinned'); sec.classList.add('native');
+      sec.style.height = ''; track.style.transform = '';
+      var room = innerHeight - 70 - (head ? head.offsetHeight : 0) - 60;
+      var fits = innerWidth >= 900 && !reduce && panels.every(function (p) { return p.offsetHeight <= room; });
+      if (fits) {
+        sec.classList.remove('native'); sec.classList.add('pinned');
+        dist = Math.max(0, track.scrollWidth - innerWidth);
+        sec.style.height = (innerHeight + dist) + 'px';
+      }
+      onScroll();
+    }
+    function onScroll() {
+      var f;
+      if (sec.classList.contains('pinned')) {
+        var r = sec.getBoundingClientRect();
+        f = Math.max(0, Math.min(1, -r.top / Math.max(1, sec.offsetHeight - innerHeight)));
+        track.style.transform = 'translate3d(' + (-f * dist).toFixed(1) + 'px,0,0)';
+      } else {
+        var max = track.scrollWidth - track.clientWidth;
+        f = max > 0 ? track.scrollLeft / max : 0;
+      }
+      var at = Math.round(f * (panels.length - 1));
+      dots.forEach(function (d, i) { d.classList.toggle('on', i === at); });
+    }
+    setMode();
+    addEventListener('scroll', onScroll, { passive: true });
+    track.addEventListener('scroll', onScroll, { passive: true });
+    var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(setMode, 150); });
+    addEventListener('load', setMode);   // once images/videos know their sizes
+  });
+
   // ---------- journey paths ----------
   var ICONS = {
     exp: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5" fill="#b9a5e6" stroke="#3b2f27" stroke-width="1.5"/><path d="M6 12.5h4M8 10.5v4" stroke="#fff4e2" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.5" cy="11.2" r="1.3" fill="#ec9f9a"/><circle cx="17.8" cy="13.6" r="1.3" fill="#9cc193"/></svg>',
