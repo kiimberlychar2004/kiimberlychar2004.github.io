@@ -81,14 +81,20 @@
     var dist = 0;
 
     function setMode() {
-      sec.classList.remove('pinned'); sec.classList.add('native');
-      sec.style.height = ''; track.style.transform = '';
-      var room = innerHeight - 70 - (head ? head.offsetHeight : 0) - 60;
-      var fits = innerWidth >= 900 && !reduce && panels.every(function (p) { return p.offsetHeight <= room; });
-      if (fits) {
-        sec.classList.remove('native'); sec.classList.add('pinned');
-        dist = Math.max(0, track.scrollWidth - innerWidth);
+      // measure the panels at their natural size first
+      sec.classList.remove('pinned', 'native');
+      sec.style.height = ''; track.style.transform = ''; track.style.zoom = '';
+      var room = innerHeight - 70 - (head ? head.offsetHeight : 0) - 56;
+      var tallest = Math.max.apply(null, panels.map(function (p) { return p.offsetHeight; }));
+      // shrink the row a little if needed so every panel fits the screen (but never below 70%)
+      var zoom = Math.min(1, room / tallest);
+      if (innerWidth >= 900 && !reduce && zoom >= 0.7) {
+        sec.classList.add('pinned');
+        if (zoom < 1) track.style.zoom = zoom.toFixed(3);
+        dist = Math.max(0, track.getBoundingClientRect().width - innerWidth);
         sec.style.height = (innerHeight + dist) + 'px';
+      } else {
+        sec.classList.add('native');
       }
       onScroll();
     }
