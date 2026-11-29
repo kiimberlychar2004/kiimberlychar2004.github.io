@@ -89,9 +89,9 @@
       sec.style.height = ''; track.style.transform = ''; track.style.zoom = '';
       var room = innerHeight - 70 - (head ? head.getBoundingClientRect().height : 0) - 56;
       var tallest = Math.max.apply(null, panels.map(function (p) { return p.offsetHeight; }));
-      // shrink the row so every panel fits the screen (never below 70%), and at least as much as the rest of the page
+      // shrink the row so every panel fits the screen (never below 60%), and at least as much as the rest of the page
       var fit = Math.min(1, room / tallest), zoom = Math.min(fit, siteZoom());
-      if (innerWidth >= 900 && !reduce && fit >= 0.7) {
+      if (innerWidth >= 900 && !reduce && fit >= 0.6) {
         sec.classList.add('pinned');
         if (zoom < 1) track.style.zoom = zoom.toFixed(3);
         dist = Math.max(0, track.getBoundingClientRect().width - innerWidth);
