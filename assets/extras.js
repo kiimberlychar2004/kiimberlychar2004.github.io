@@ -11,6 +11,11 @@
   addEventListener('resize', function () { root.style.setProperty('--z', siteZoom()); });
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // All scroll work runs at most once per frame, together (instead of on every scroll event).
+  var onFrame = [], queued = false;
+  function frame() { queued = false; for (var i = 0; i < onFrame.length; i++) onFrame[i](); }
+  addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(frame); } }, { passive: true });
+
   // ---------- dark / light ----------
   var btn = document.querySelector('.theme-btn');
   function setTheme(t) {
@@ -71,6 +76,14 @@
     }
   });
 
+  // Sections that are off screen get .off, which pauses their looping animations (theme.css).
+  if ('IntersectionObserver' in window) {
+    var offIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.classList.toggle('off', !e.isIntersecting); });
+    }, { rootMargin: '100px 0px' });
+    document.querySelectorAll('.hero2, main section, body > section').forEach(function (sec) { offIO.observe(sec); });
+  }
+
   // ---------- side-scrolling sections ----------
   // Pinned mode: the section is made tall enough for the panels' sideways distance; while it scrolls
   // past, its inner part sticks to the screen and the row of panels slides left with the scroll.
@@ -81,7 +94,7 @@
     var panels = [].slice.call(track.children), head = sec.querySelector('.hs-head');
     var dotsBox = sec.querySelector('.hs-dots'), dots = [];
     panels.forEach(function () { var d = document.createElement('i'); dotsBox.appendChild(d); dots.push(d); });
-    var dist = 0;
+    var dist = 0, travel = 1, lastAt = -1, lastX = null;
 
     function setMode() {
       // measure the panels at their natural size first
@@ -96,27 +109,33 @@
         if (zoom < 1) track.style.zoom = zoom.toFixed(3);
         dist = Math.max(0, track.getBoundingClientRect().width - innerWidth);
         sec.style.height = (innerHeight + dist) + 'px';
+        travel = Math.max(1, sec.offsetHeight - innerHeight);
       } else {
         sec.classList.add('native');
         if (siteZoom() < 1) track.style.zoom = siteZoom().toFixed(3);
       }
+      lastAt = -1; lastX = null;
       onScroll();
     }
     function onScroll() {
       var f;
       if (sec.classList.contains('pinned')) {
         var r = sec.getBoundingClientRect();
-        f = Math.max(0, Math.min(1, -r.top / Math.max(1, sec.offsetHeight - innerHeight)));
-        track.style.transform = 'translate3d(' + (-f * dist).toFixed(1) + 'px,0,0)';
+        if (r.bottom < -50 || r.top > innerHeight + 50) return;      // off screen: nothing to move
+        f = Math.max(0, Math.min(1, -r.top / travel));
+        var x = (-f * dist).toFixed(1);
+        if (x !== lastX) { lastX = x; track.style.transform = 'translate3d(' + x + 'px,0,0)'; }
       } else {
         var max = track.scrollWidth - track.clientWidth;
         f = max > 0 ? track.scrollLeft / max : 0;
       }
       var at = Math.round(f * (panels.length - 1));
+      if (at === lastAt) return;
+      lastAt = at;
       dots.forEach(function (d, i) { d.classList.toggle('on', i === at); });
     }
     setMode();
-    addEventListener('scroll', onScroll, { passive: true });
+    onFrame.push(onScroll);
     track.addEventListener('scroll', onScroll, { passive: true });
     var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(setMode, 150); });
     addEventListener('load', setMode);   // once images/videos know their sizes
@@ -156,6 +175,8 @@
     p.track.setAttribute('d', d); p.drawn.setAttribute('d', d);
     p.len = p.drawn.getTotalLength();
     p.drawn.style.strokeDasharray = p.len;
+    p.tops = p.items.map(function (it) { return it.offsetTop + 20; });   // measured here, not on every scroll
+    p.f = -1;
   }
   function progress() {
     var mid = innerHeight * 0.6;
@@ -163,18 +184,23 @@
       if (!p.len) return;
       var r = p.tl.getBoundingClientRect();
       var f = reduce ? 1 : Math.max(0, Math.min(1, (mid - r.top) / r.height));
+      f = Math.round(f * 1000) / 1000;
+      if (f === p.f) return;                               // nothing changed (e.g. the path is off screen)
+      p.f = f;
       p.drawn.style.strokeDashoffset = p.len * (1 - f);
       var pt = p.drawn.getPointAtLength(p.len * f);
       p.rider.style.transform = 'translate(' + pt.x + 'px,' + pt.y + 'px)';
       var reachedY = f * r.height;
-      p.items.forEach(function (it) { it.classList.toggle('reached', it.offsetTop + 20 <= reachedY); });
+      p.items.forEach(function (it, i) { it.classList.toggle('reached', p.tops[i] <= reachedY); });
     });
   }
   function refresh() { paths.forEach(shape); progress(); }
   if (paths.length) {
     refresh();
-    addEventListener('scroll', progress, { passive: true });
-    addEventListener('resize', refresh);
-    if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(document.body);
+    onFrame.push(progress);
+    var rq = false;
+    function refreshSoon() { if (!rq) { rq = true; requestAnimationFrame(function () { rq = false; refresh(); }); } }
+    addEventListener('resize', refreshSoon);
+    if ('ResizeObserver' in window) new ResizeObserver(refreshSoon).observe(document.body);
   }
 })();

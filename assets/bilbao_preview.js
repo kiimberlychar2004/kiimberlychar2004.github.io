@@ -111,7 +111,10 @@ if (frame) {
       camera.lookAt(SPOT.x + dir.x, SPOT.y + dir.y, SPOT.z + dir.z);
       renderer.render(scene, camera);
 
-      if (!shown) { shown = true; frame.classList.add('preview-ready'); }
+      if (!shown) {
+        shown = true; frame.classList.add('preview-ready');
+        renderer.shadowMap.autoUpdate = false;           // nothing in the room moves: the shadows drawn on the first frame are reused
+      }
     });
   }
 

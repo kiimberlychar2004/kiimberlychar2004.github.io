@@ -19,7 +19,7 @@ if (canvas) {
 function start() {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));   // full-screen canvas: keep the pixel count modest
 
   const scene = new THREE.Scene();
   const FOV = 35, DIST = 14;
@@ -149,7 +149,6 @@ function start() {
   ];
 
   const things = [];
-  const pickable = [];
   LAYOUT.forEach(([kind, sel, side, along, size], i) => {
     const anchor = document.querySelector(sel);
     if (!anchor) return;
@@ -164,16 +163,20 @@ function start() {
       baseRot: new THREE.Euler(0.2 * Math.sin(i * 2.1), 0.5 * Math.cos(i * 1.3), (kind === 'pencil' ? 0.7 : 0.25) * (i % 2 ? 1 : -1)),
       spin: 0, spinVel: 0, hover: 0, wobble: 0, homeY: 0,
     };
-    obj.traverse((m) => { if (m.isMesh) { m.userData.thing = t; pickable.push(m); } });
+    obj.traverse((m) => { if (m.isMesh) m.userData.thing = t; });
     things.push(t);
   });
 
   // ---------- layout: page pixels -> 3D units ----------
   let k = 0, W = innerWidth, H = innerHeight;   // k = 3D units per screen pixel (at the objects' depth)
+  let sizedW = 0, sizedH = 0;
   function layout() {
     W = innerWidth; H = innerHeight;
-    renderer.setSize(W, H, false);
-    camera.aspect = W / H; camera.updateProjectionMatrix();
+    if (W !== sizedW || H !== sizedH) {       // resizing the canvas reallocates it, so only do it when the window changed
+      sizedW = W; sizedH = H;
+      renderer.setSize(W, H, false);
+      camera.aspect = W / H; camera.updateProjectionMatrix();
+    }
     k = (2 * DIST * Math.tan(THREE.MathUtils.degToRad(FOV / 2))) / H;
     const contentHalf = Math.min(540, W / 2);
     const margin = (W / 2 - contentHalf);                    // empty space beside the content
@@ -190,13 +193,16 @@ function start() {
     }
   }
   layout();
-  addEventListener('resize', layout);
-  new ResizeObserver(() => layout()).observe(document.body);   // images loading change the page height
+  let layoutQueued = false;
+  const layoutSoon = () => { if (!layoutQueued) { layoutQueued = true; requestAnimationFrame(() => { layoutQueued = false; layout(); }); } };
+  addEventListener('resize', layoutSoon);
+  new ResizeObserver(layoutSoon).observe(document.body);   // images loading change the page height
 
   // ---------- mouse, hover, click ----------
   const mouse = new THREE.Vector2(0, 0), ndc = new THREE.Vector2(9, 9), ray = new THREE.Raycaster();
-  let hovered = null;
+  let hovered = null, pointerMoved = false;
   addEventListener('pointermove', (e) => {
+    pointerMoved = true;
     mouse.set(e.clientX / W - 0.5, e.clientY / H - 0.5);
     ndc.set((e.clientX / W) * 2 - 1, -(e.clientY / H) * 2 + 1);
   }, { passive: true });
@@ -215,7 +221,8 @@ function start() {
   addEventListener('themechange', applyTheme);
 
   // ---------- animate ----------
-  let lastScroll = scrollY, prev = performance.now(), smoothX = 0, smoothY = 0;
+  let lastScroll = scrollY, prev = performance.now(), smoothX = 0, smoothY = 0, drewEmpty = false;
+  const visibleHolders = [];
   const halfView = () => (H * k) / 2;
   renderer.setAnimationLoop((now) => {
     if (document.hidden) return;
@@ -228,15 +235,33 @@ function start() {
     smoothX += (mouse.x - smoothX) * Math.min(1, dt * 3);
     smoothY += (mouse.y - smoothY) * Math.min(1, dt * 3);
 
-    // what's under the pointer?
-    ray.setFromCamera(ndc, camera);
-    const hit = ray.intersectObjects(pickable, false)[0];
-    hovered = hit ? hit.object.userData.thing : null;
-
+    visibleHolders.length = 0;
     for (const t of things) {
       const onScreen = (t.homeY - camera.position.y) / halfView();   // -1 (bottom) .. 1 (top) while visible
-      if (Math.abs(onScreen) > 1.6) { t.holder.visible = false; continue; }
-      t.holder.visible = true;
+      t.onScreen = onScreen;
+      t.holder.visible = Math.abs(onScreen) <= 1.6;
+      if (t.holder.visible) visibleHolders.push(t.holder);
+    }
+
+    // nothing nearby: clear once, then skip drawing until something comes back into view
+    if (!visibleHolders.length) {
+      hovered = null;
+      if (!drewEmpty) { renderer.render(scene, camera); drewEmpty = true; }
+      return;
+    }
+    drewEmpty = false;
+
+    // what's under the pointer? (only worth asking when the pointer or the page moved)
+    if (pointerMoved || scrollVel !== 0) {
+      pointerMoved = false;
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.intersectObjects(visibleHolders, true)[0];
+      hovered = hit ? hit.object.userData.thing : null;
+    }
+
+    for (const t of things) {
+      if (!t.holder.visible) continue;
+      const onScreen = t.onScreen;
 
       if (reduce) {
         t.holder.position.y = t.homeY;
