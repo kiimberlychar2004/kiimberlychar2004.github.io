@@ -2,6 +2,7 @@
 //   * dark / light mode (remembered per visitor; the 3D objects follow along)
 //   * a section tracker on the right edge (wide screens) + highlighting the current section in the nav
 //   * twinkling sparkles scattered around each section
+//   * a trail of little sparkles following the mouse cursor
 //   * the experience & education timelines as winding paths that draw themselves as you scroll,
 //     with a little controller / pencil riding along and each step lighting up as it's reached
 (function () {
@@ -87,6 +88,8 @@
   // ---------- side-scrolling sections ----------
   // Pinned mode: the section is made tall enough for the panels' sideways distance; while it scrolls
   // past, its inner part sticks to the screen and the row of panels slides left with the scroll.
+  // It holds still for a bit at the start (so the first panel can be seen even after a big scroll) and
+  // at the end (so the last panel is fully on screen before the page moves on).
   // Falls back to a normal swipeable row when a panel wouldn't fit the screen, on narrow screens,
   // or with reduced motion.
   [].forEach.call(document.querySelectorAll('[data-hscroll]'), function (sec) {
@@ -94,7 +97,7 @@
     var panels = [].slice.call(track.children), head = sec.querySelector('.hs-head');
     var dotsBox = sec.querySelector('.hs-dots'), dots = [];
     panels.forEach(function () { var d = document.createElement('i'); dotsBox.appendChild(d); dots.push(d); });
-    var dist = 0, travel = 1, lastAt = -1, lastX = null;
+    var dist = 0, hold = 0, unit = 1, lastAt = -1, lastX = null;
 
     function setMode() {
       // measure the panels at their natural size first
@@ -107,9 +110,14 @@
       if (innerWidth >= 900 && !reduce && fit >= 0.6) {
         sec.classList.add('pinned');
         if (zoom < 1) track.style.zoom = zoom.toFixed(3);
-        dist = Math.max(0, track.getBoundingClientRect().width - innerWidth);
-        sec.style.height = (innerHeight + dist) + 'px';
-        travel = Math.max(1, sec.offsetHeight - innerHeight);
+        dist = Math.max(0, track.getBoundingClientRect().width - innerWidth);   // on-screen pixels to slide
+        // The row may be zoomed, so 1px of translate can move it less than 1px on screen: measure it.
+        var before = track.getBoundingClientRect().left;
+        track.style.transform = 'translate3d(-1000px,0,0)';
+        unit = (before - track.getBoundingClientRect().left) / 1000 || 1;
+        track.style.transform = '';
+        hold = dist > 0 ? Math.round(Math.max(180, innerHeight * 0.4)) : 0;
+        sec.style.height = (innerHeight + hold + dist + hold) + 'px';
       } else {
         sec.classList.add('native');
         if (siteZoom() < 1) track.style.zoom = siteZoom().toFixed(3);
@@ -122,8 +130,8 @@
       if (sec.classList.contains('pinned')) {
         var r = sec.getBoundingClientRect();
         if (r.bottom < -50 || r.top > innerHeight + 50) return;      // off screen: nothing to move
-        f = Math.max(0, Math.min(1, -r.top / travel));
-        var x = (-f * dist).toFixed(1);
+        f = dist > 0 ? Math.max(0, Math.min(1, (-r.top - hold) / dist)) : 0;
+        var x = (-f * dist / unit).toFixed(1);
         if (x !== lastX) { lastX = x; track.style.transform = 'translate3d(' + x + 'px,0,0)'; }
       } else {
         var max = track.scrollWidth - track.clientWidth;
@@ -140,6 +148,86 @@
     var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(setMode, 150); });
     addEventListener('load', setMode);   // once images/videos know their sizes
   });
+
+  // ---------- cursor sparkles ----------
+  // Little four-point stars in the site's pastels drift off the cursor as it moves (bigger burst on click).
+  // One canvas over the page; it only animates while there are sparkles alive. Off for touch screens and reduced motion.
+  (function () {
+    if (reduce || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var cv = document.createElement('canvas');
+    cv.className = 'cursor-sparkles'; cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    var cx = cv.getContext('2d'), dpr = 1, w = 0, h = 0;
+    function size() {
+      dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    size(); addEventListener('resize', size);
+
+    var cols = [];
+    function readColors() {
+      var st = getComputedStyle(root);
+      cols = ['--butter', '--rose', '--lav', '--sage', '--sky'].map(function (v) { return st.getPropertyValue(v).trim() || '#e8c065'; });
+    }
+    readColors(); addEventListener('themechange', readColors);
+
+    var parts = [], MAX = 80, lastX = null, lastY = null, carry = 0, running = false, prev = 0;
+    function spawn(x, y, burst) {
+      if (parts.length >= MAX) parts.shift();
+      var a = Math.random() * Math.PI * 2, sp = burst ? 60 + Math.random() * 120 : 10 + Math.random() * 30;
+      parts.push({
+        x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 8,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (burst ? 30 : 10),
+        r: (burst ? 6 : 5) + Math.random() * 6, rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 5,
+        life: 0, max: 0.6 + Math.random() * 0.5, c: cols[(Math.random() * cols.length) | 0]
+      });
+      if (!running) { running = true; prev = performance.now(); requestAnimationFrame(tick); }
+    }
+    function star(p, alpha) {
+      var r = p.r, k = r * 0.28;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.globalAlpha = alpha; cx.fillStyle = p.c;
+      cx.shadowColor = p.c; cx.shadowBlur = r * 1.6;                 // soft glow
+      cx.beginPath(); cx.moveTo(0, -r);
+      cx.quadraticCurveTo(k, -k, r, 0); cx.quadraticCurveTo(k, k, 0, r);
+      cx.quadraticCurveTo(-k, k, -r, 0); cx.quadraticCurveTo(-k, -k, 0, -r);
+      cx.fill();
+      cx.shadowBlur = 0; cx.fillStyle = '#fffaf0'; cx.globalAlpha = alpha * 0.85;   // a bright little centre
+      cx.beginPath(); cx.arc(0, 0, r * 0.18, 0, Math.PI * 2); cx.fill();
+      cx.restore();
+    }
+    function tick(now) {
+      var dt = Math.min((now - prev) / 1000, 0.05); prev = now;
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx.clearRect(0, 0, w, h);
+      for (var i = parts.length - 1; i >= 0; i--) {
+        var p = parts[i];
+        p.life += dt;
+        if (p.life >= p.max) { parts.splice(i, 1); continue; }
+        p.vy += 60 * dt; p.vx *= Math.pow(0.2, dt); p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        var t = p.life / p.max;
+        var grow = t < 0.2 ? t / 0.2 : 1 - (t - 0.2) / 0.8;   // pop in, then shrink away
+        p.cur = p.r; p.r = p.r * (0.4 + 0.6 * grow);
+        star(p, Math.min(1, grow * 1.4));
+        p.r = p.cur;
+      }
+      if (parts.length) requestAnimationFrame(tick);
+      else { running = false; cx.clearRect(0, 0, w, h); }
+    }
+    addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var x = e.clientX, y = e.clientY;
+      if (lastX !== null) {
+        carry += Math.hypot(x - lastX, y - lastY);
+        while (carry > 12) { carry -= 12; spawn(x, y, false); }   // one sparkle per ~12px moved
+      }
+      lastX = x; lastY = y;
+    }, { passive: true });
+    addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      for (var i = 0; i < 10; i++) spawn(e.clientX, e.clientY, true);
+    });
+    document.addEventListener('mouseleave', function () { lastX = lastY = null; });
+  })();
 
   // ---------- journey paths ----------
   var ICONS = {

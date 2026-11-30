@@ -288,3 +288,6 @@ html[data-theme="dark"] .skill img.mono { filter: invert(1); }
    Pause the always-running decorative animations while their section is off screen
    (extras.js adds .off to sections that aren't visible). */
 .off .sparkle, .off .skill, .off .cursor, .off .status .live { animation-play-state: paused; }
+
+/* the sparkle trail that follows the cursor (extras.js) */
+.cursor-sparkles { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; }
